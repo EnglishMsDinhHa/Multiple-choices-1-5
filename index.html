@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Thi Tiếng Anh Vào 10 ✨</title>
+    
+    <!-- Google Fonts: Quicksand for super friendly and rounded UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS for modern utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX Compilation in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Canvas Confetti for high score effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind Configuration for Theme Customization -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepBlue: '#123458',
+                        darkYellow: '#F4B400',
+                        deepPink: '#E91E63',
+                        softBlue: '#EBF3FC',
+                        softPink: '#FCEEF3',
+                        correctGreen: '#10B981',
+                        errorRed: '#EF4444'
+                    },
+                    fontFamily: {
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styling for Interactive Animations & Smooth Interactions -->
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2ebf0 100%);
+            min-height: 100vh;
+        }
+
+        /* Float Animation for Mascot and Badges */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Subtle Shake on Incorrect Answers */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Smooth page transitions */
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide Scrollbar for clean UI but allow scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Custom buttons styling */
+        .btn-bounce {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="no-scrollbar">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // DANH SÁCH CÂU HỎI TỪ TÀI LIỆU GỐC - KHÔNG THAY ĐỔI WORDING HOẶC ĐÁP ÁN
+        const ORIGINAL_QUESTIONS = [
+            {
+                id: 1,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "If you like eating candies before bedtime, you _______ brush your teeth carefully.",
+                options: ["must", "can", "may", "need"],
+                answer: "must",
+                explanation: "Must diễn tả sự bắt buộc, bổn phận cần thiết phải làm (nên đánh răng cẩn thận trước khi ngủ để tránh sâu răng)."
+            },
+            {
+                id: 2,
+                topic: "Reported Speech",
+                level: "Thông hiểu",
+                question: "She ___________ if pollution would endanger the wildlife there.",
+                options: ["told me", "said to me", "wanted to know", "asks me"],
+                answer: "wanted to know",
+                explanation: "wanted to know được dùng trong câu tường thuật gián tiếp dạng câu hỏi nghi vấn (Yes/No Question) với từ nối 'if'."
+            },
+            {
+                id: 3,
+                topic: "Vocabulary",
+                level: "Nhận biết",
+                question: "Women in the past were_................. dependent on their husbands and fathers.",
+                options: ["economic", "economically", "economical", "economy"],
+                answer: "economically",
+                explanation: "Cần một trạng từ (economically) để bổ nghĩa cho tính từ 'dependent' phía sau."
+            },
+            {
+                id: 4,
+                topic: "Grammar",
+                level: "Thông hiểu",
+                question: "They ________several face-to-face meetings with the director to discuss the project since last week.",
+                options: ["had", "have had", "were having", "have"],
+                answer: "have had",
+                explanation: "Dấu hiệu nhận biết thì Hiện tại Hoàn thành là 'since last week' (kể từ tuần trước). Cấu trúc: S + have/has + V3/ed."
+            },
+            {
+                id: 5,
+                topic: "Phrasal Verbs",
+                level: "Thông hiểu",
+                question: "She was able to _________French quickly after spending a few months in Paris.",
+                options: ["look up", "pick up", "go over", "copy into"],
+                answer: "pick up",
+                explanation: "pick up (phrasal verb) mang nghĩa là học lỏm, tiếp thu nhanh chóng một kỹ năng hoặc ngôn ngữ mới qua thực tế."
+            },
+            {
+                id: 6,
+                topic: "Relative Clauses",
+                level: "Thông hiểu",
+                question: "The students _________ teacher asked them to go over their notes performed well on the test.",
+                options: ["which", "who", "whose", "that"],
+                answer: "whose",
+                explanation: "whose là đại từ quan hệ sở hữu, bổ nghĩa cho danh từ chỉ người phía trước và đứng trước danh từ 'teacher' (whose teacher: giáo viên của họ)."
+            },
+            {
+                id: 7,
+                topic: "Vocabulary",
+                level: "Nhận biết",
+                question: "We have booked a _________to Thailand, and it includes flights, hotels, and tours.",
+                options: ["international holiday", "destination", "package holiday", "self-guided tour"],
+                answer: "package holiday",
+                explanation: "package holiday có nghĩa là một kỳ nghỉ trọn gói (bao gồm vé máy bay, chỗ ở và cả các chuyến tham quan)."
+            },
+            {
+                id: 8,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "Teenagers are often ____________ a lot of pressure from studying and peer competition.",
+                options: ["above", "under", "at", "with"],
+                answer: "under",
+                explanation: "Cụm từ cố định: under pressure có nghĩa là đang chịu áp lực."
+            },
+            {
+                id: 9,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "Household electronic devices save people a lot of time from doing _______ chores.",
+                options: ["rewarding", "academic", "bustling", "repetitive"],
+                answer: "repetitive",
+                explanation: "repetitive chores là những công việc mang tính lặp đi lặp lại nhàm chán hàng ngày trong gia đình."
+            },
+            {
+                id: 10,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "Doctors and scientists _________ recently the benefit of fish in the diet.",
+                options: ["have shown", "will show", "are showing", "show"],
+                answer: "have shown",
+                explanation: "Dấu hiệu trạng từ 'recently' (gần đây) đi kèm thì Hiện tại Hoàn thành để diễn tả hành động vừa xảy ra."
+            },
+            {
+                id: 11,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "Villagers are more kind, friendly and warm-hearted than city ______.",
+                options: ["dwellers", "foreigners", "beginners", "movers"],
+                answer: "dwellers",
+                explanation: "city dwellers mang nghĩa là những cư dân thành phố, tương phản hoàn hảo với villagers (dân làng)."
+            },
+            {
+                id: 12,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "My grandfather_____ run 5km a day when he was young.",
+                options: ["must", "should", "can", "could"],
+                answer: "could",
+                explanation: "could diễn tả một khả năng, năng lực thể chất trong quá khứ khi kết hợp với mệnh đề chỉ thời gian 'when he was young'."
+            },
+            {
+                id: 13,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "We'd better get an _______ to check the wiring before we start decorating.",
+                options: ["engineer", "electrician", "artisan", "architect"],
+                answer: "electrician",
+                explanation: "electrician (thợ điện) là người thích hợp nhất để kiểm tra hệ thống dây điện (wiring) trong nhà."
+            },
+            {
+                id: 14,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "Mountains, valleys, and plains are examples of different ____________ on Earth.",
+                options: ["climates", "ecosystems", "landforms", "species"],
+                answer: "landforms",
+                explanation: "landforms mang nghĩa là các dạng địa hình tự nhiên (núi, thung lũng và đồng bằng)."
+            },
+            {
+                id: 15,
+                topic: "Relative Clauses",
+                level: "Nhận biết",
+                question: "The Great Wall of China, ______ stretches over 13,000 miles, is a famous landmark.",
+                options: ["which", "whom", "who", "whose"],
+                answer: "which",
+                explanation: "Dùng đại từ quan hệ 'which' trong mệnh đề quan hệ không xác định để thay thế cho danh từ chỉ vật/sự vật đứng trước."
+            },
+            {
+                id: 16,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "They wish they _____in a big house in Da Lat.",
+                options: ["work", "working", "to work", "worked"],
+                answer: "worked",
+                explanation: "Câu ước trái thực tế ở hiện tại (Wish loại 2): S + wish + S + V2/ed. Thể hiện ước muốn không có thật ở hiện tại."
+            },
+            {
+                id: 17,
+                topic: "Vocabulary",
+                level: "Nhận biết",
+                question: "He shares information about his work and the_______of sorting rubbish.",
+                options: ["importance", "important", "importantly", "more important"],
+                answer: "importance",
+                explanation: "Cấu trúc: the + Noun + of. Cần điền một danh từ, 'importance' (sự quan trọng) là danh từ của 'important'."
+            },
+            {
+                id: 18,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "There are many _________ of English spoken around the world, each with its own unique accents and dialects.",
+                options: ["languages", "translations", "skills", "varieties"],
+                answer: "varieties",
+                explanation: "varieties of English nghĩa là các biến thể tiếng Anh đa dạng khác nhau trên khắp thế giới."
+            },
+            {
+                id: 19,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "________ I planned the trip carefully, we ended up staying in a really bad hotel.",
+                options: ["Although", "Because", "Since", "Despite"],
+                answer: "Although",
+                explanation: "Although + Mệnh đề (S + V) diễn tả sự tương phản: Mặc dù đã chuẩn bị kỹ lưỡng nhưng kết quả vẫn gặp phải khách sạn tồi."
+            },
+            {
+                id: 20,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "The library also offers a private learning _______ for students who buy membership.",
+                options: ["field", "gap", "space", "location"],
+                answer: "space",
+                explanation: "learning space mang nghĩa là không gian học tập, không gian học tập riêng tư rất phù hợp trong thư viện."
+            },
+            {
+                id: 21,
+                topic: "Vocabulary",
+                level: "Nhận biết",
+                question: "As a hotel ________, your job isn’t only to greet guests but also to make them feel welcome.",
+                options: ["housekeeper", "secretary", "chef", "receptionist"],
+                answer: "receptionist",
+                explanation: "receptionist (nhân viên lễ tân) chịu trách nhiệm chào đón và tạo cảm giác thoải mái, hiếu khách cho khách sạn."
+            },
+            {
+                id: 22,
+                topic: "Communication Skills",
+                level: "Nhận biết",
+                question: "I really don’t know ___ to manage my time effectively. Can you give me some tips?",
+                options: ["when", "how", "what", "who"],
+                answer: "how",
+                explanation: "Cấu trúc nghi vấn từ + to V: 'how to manage' (làm thế nào để quản lý thời gian hiệu quả)."
+            },
+            {
+                id: 23,
+                topic: "Reported Speech",
+                level: "Thông hiểu",
+                question: "I asked my classmates when we _________ a day trip to National Park.",
+                options: ["have", "will have", "was having", "would have"],
+                answer: "would have",
+                explanation: "Câu gián tiếp tường thuật lại câu hỏi có từ hỏi. Động từ chính 'asked' ở quá khứ đòi hỏi lùi thì ở vế sau: 'will' chuyển thành 'would'."
+            },
+            {
+                id: 24,
+                topic: "Grammar",
+                level: "Nhận biết",
+                question: "She suggested ___________ together for safety, since the area was so dangerous.",
+                options: ["to travel", "travelling", "to travelling", "travel"],
+                answer: "travelling",
+                explanation: "Cấu trúc đề xuất: S + suggest + V-ing (đề xuất mọi người cùng thực hiện một hành động)."
+            },
+            {
+                id: 26, // Question 25 bị bỏ qua theo đúng yêu cầu từ đề bài gốc của bạn
+                topic: "Phrasal Verbs",
+                level: "Nhận biết",
+                question: "After the party, everyone was happy to _______ the host for a wonderful evening.",
+                options: ["pass down", "remind", "take care of", "thank"],
+                answer: "thank",
+                explanation: "Cấu trúc: thank someone for something/doing something (cám ơn ai vì điều gì)."
+            },
+            {
+                id: 27,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "Son Doong Cave is one of the most fascinating _______ that can be experienced in Southeast Asia.",
+                options: ["journeys", "expeditions", "destinations", "explorations"],
+                answer: "destinations",
+                explanation: "destinations mang nghĩa là những điểm đến, địa điểm du lịch tuyệt vời."
+            },
+            {
+                id: 28,
+                topic: "Relative Clauses",
+                level: "Thông hiểu",
+                question: "Passengers ________ flights were delayed were offered free accommodation for the night.",
+                options: ["which", "who", "whom", "whose"],
+                answer: "whose",
+                explanation: "whose thay thế cho sự sở hữu danh từ đứng sau 'flights' (hành khách mà chuyến bay của họ bị trì hoãn)."
+            },
+            {
+                id: 29,
+                topic: "Vocabulary",
+                level: "Thông hiểu",
+                question: "A _________ classroom allows students to choose what and how they will learn.",
+                options: ["simple", "democratic", "various", "natural"],
+                answer: "democratic",
+                explanation: "democratic classroom là mô hình lớp học dân chủ, đề cao sự tự do lựa chọn và đóng góp ý kiến của học sinh."
+            }
+        ];
+
+        // ĐỐI TƯỢNG CHỦ ĐỀ CHỨA GRADIENT, ICON VÀ THÔNG TIN CHI TIẾT
+        const TOPICS_INFO = {
+            "ALL": {
+                name: "Tất cả chủ đề",
+                emoji: "📚",
+                gradient: "from-[#123458] to-[#2563EB]",
+                desc: "Thử thách toàn bộ 28 câu hỏi ngẫu nhiên."
+            },
+            "Grammar": {
+                name: "Ngữ pháp tổng hợp",
+                emoji: "📝",
+                gradient: "from-[#123458] to-[#1E3A8A]",
+                desc: "Thì hiện tại, động từ khuyết thiếu, wish, câu điều kiện..."
+            },
+            "Vocabulary": {
+                name: "Từ vựng lớp 9",
+                emoji: "💡",
+                gradient: "from-[#E91E63] to-[#9D174D]",
+                desc: "Các từ vựng trọng tâm SGK lớp 9, dạng của từ."
+            },
+            "Relative Clauses": {
+                name: "Mệnh đề quan hệ",
+                emoji: "🔗",
+                gradient: "from-[#F4B400] to-[#D97706]",
+                desc: "Cách sử dụng which, who, whose, whom..."
+            },
+            "Reported Speech": {
+                name: "Câu gián tiếp",
+                emoji: "🗣️",
+                gradient: "from-purple-600 to-indigo-800",
+                desc: "Lùi thì, đổi ngôi và biến đổi từ chỉ thời gian."
+            },
+            "Phrasal Verbs": {
+                name: "Cụm động từ",
+                emoji: "🏃‍♂️",
+                gradient: "from-teal-600 to-emerald-800",
+                desc: "Các phrasal verb kinh điển: pick up, look up, go over..."
+            },
+            "Communication Skills": {
+                name: "Kỹ năng giao tiếp",
+                emoji: "💬",
+                gradient: "from-cyan-600 to-blue-800",
+                desc: "Phản xạ tình huống, hỏi và khuyên nhủ."
+            }
+        };
+
+        function App() {
+            const [screen, setScreen] = useState('HOME'); // HOME, QUIZ, RESULT
+            const [selectedTopic, setSelectedTopic] = useState('ALL');
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [isAnswered, setIsAnswered] = useState(false);
+            const [score, setScore] = useState(0);
+            const [streak, setStreak] = useState(0);
+            const [bestStreak, setBestStreak] = useState(0);
+            const [hasErrorAnim, setHasErrorAnim] = useState(false);
+            const [history, setHistory] = useState([]); // Lưu vết học tập để xem lại
+
+            // Đếm số câu hỏi của từng topic
+            const getQuestionCount = (topicKey) => {
+                if (topicKey === 'ALL') return ORIGINAL_QUESTIONS.length;
+                return ORIGINAL_QUESTIONS.filter(q => q.topic === topicKey).length;
+            };
+
+            // Hàm trộn câu hỏi ngẫu nhiên sử dụng thuật toán Fisher-Yates
+            const shuffleQuestions = (array) => {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            };
+
+            // Bắt đầu học với chủ đề đã chọn
+            const handleStartQuiz = (topicKey) => {
+                let filtered = ORIGINAL_QUESTIONS;
+                if (topicKey !== 'ALL') {
+                    filtered = ORIGINAL_QUESTIONS.filter(q => q.topic === topicKey);
+                }
+                const shuffled = shuffleQuestions(filtered);
+                setQuestions(shuffled);
+                setCurrentIndex(0);
+                setSelectedOption(null);
+                setIsAnswered(false);
+                setScore(0);
+                setStreak(0);
+                setHistory([]);
+                setSelectedTopic(topicKey);
+                setScreen('QUIZ');
+            };
+
+            // Xử lý lựa chọn đáp án
+            const handleSelectOption = (option) => {
+                if (isAnswered) return; // Khóa khi đã trả lời xong
+                
+                const currentQuestion = questions[currentIndex];
+                const isCorrect = option === currentQuestion.answer;
+                
+                setSelectedOption(option);
+                setIsAnswered(true);
+
+                // Cập nhật điểm số và chuỗi đúng liên tiếp
+                let newStreak = streak;
+                if (isCorrect) {
+                    setScore(prev => prev + 1);
+                    newStreak = streak + 1;
+                    setStreak(newStreak);
+                    if (newStreak > bestStreak) {
+                        setBestStreak(newStreak);
+                    }
+                } else {
+                    setStreak(0);
+                    newStreak = 0;
+                    setHasErrorAnim(true);
+                    setTimeout(() => setHasErrorAnim(false), 500); // Tắt hiệu ứng rung
+                }
+
+                // Lưu lại lịch sử trả lời để hiển thị ở trang kết quả
+                setHistory(prev => [...prev, {
+                    question: currentQuestion,
+                    userAnswer: option,
+                    isCorrect: isCorrect
+                }]);
+            };
+
+            // Chuyển câu hỏi tiếp theo
+            const handleNextQuestion = () => {
+                if (currentIndex + 1 < questions.length) {
+                    setCurrentIndex(prev => prev + 1);
+                    setSelectedOption(null);
+                    setIsAnswered(false);
+                } else {
+                    // Kích hoạt pháo hoa nếu làm đúng nhiều
+                    const accuracy = (score / questions.length) * 100;
+                    if (accuracy >= 65 && typeof confetti !== 'undefined') {
+                        // Bắn pháo hoa ăn mừng học sinh giỏi!
+                        confetti({
+                            particleCount: 150,
+                            spread: 80,
+                            origin: { y: 0.6 }
+                        });
+                    }
+                    setScreen('RESULT');
+                }
+            };
+
+            // Lấy câu nói động viên động dựa trên tỉ lệ đúng
+            const getFeedbackText = () => {
+                const ratio = score / questions.length;
+                if (ratio === 1) return { text: "Thần đồng Tiếng Anh xuất hiện! Bạn đã đạt điểm tuyệt đối cực đỉnh! 🏆✨", emoji: "👑" };
+                if (ratio >= 0.8) return { text: "Quá xuất sắc luôn! Với phong độ này, cánh cổng trường chuyên lớp 10 đang vẫy chào bạn! 🔥🚀", emoji: "💪" };
+                if (ratio >= 0.5) return { text: "Làm rất tốt! Bạn đã nắm khá chắc nền tảng rồi, cố luyện thêm chút nữa là bứt phá điểm 9, 10 nha! 🌟", emoji: "✨" };
+                return { text: "Đừng nản chí nhé! Ôn tập là cả một quá trình, xem kỹ phần giải thích chi tiết bên dưới để phục thù nào! ❤️📚", emoji: "🎯" };
+            };
+
+            return (
+                <div class="max-w-4xl mx-auto px-4 py-6 md:py-10 flex flex-col min-h-screen justify-between">
+                    
+                    {/* Header cố định */}
+                    <header class="flex justify-between items-center mb-6 bg-white py-3 px-5 rounded-2xl shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3 cursor-pointer" onClick={() => setScreen('HOME')}>
+                            <span class="text-3xl animate-float">🎯</span>
+                            <div>
+                                <h1 class="text-xl md:text-2xl font-bold text-deepBlue flex items-center gap-1">
+                                    Vào 10 Master <span class="text-[#E91E63] text-sm font-semibold bg-pink-100 px-2 py-0.5 rounded-full">Tiếng Anh</span>
+                                </h1>
+                                <p class="text-[11px] text-slate-500 font-medium">Bí kíp luyện đề chuyển cấp lớp 9</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full flex items-center gap-1">
+                                🔥 Kỷ lục: <span class="text-deepPink font-extrabold">{bestStreak}</span>
+                            </span>
+                        </div>
+                    </header>
+
+                    {/* MAIN CONTAINER CHUYỂN ĐỔI MÀN HÌNH */}
+                    <main class="flex-grow flex flex-col justify-center">
+                        
+                        {/* 1. MÀN HÌNH TRANG CHỦ */}
+                        {screen === 'HOME' && (
+                            <div class="fade-in space-y-8">
+                                {/* Hero Section */}
+                                <div class="text-center space-y-4 bg-gradient-to-br from-[#123458] via-[#1e4b7a] to-[#2563EB] text-white p-8 md:p-12 rounded-3xl shadow-xl relative overflow-hidden">
+                                    {/* Trang trí nền họa tiết */}
+                                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                                    <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-yellow-400/20 rounded-full blur-xl pointer-events-none"></div>
+                                    
+                                    <span class="inline-block bg-white/20 text-yellow-300 font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-wider mb-2 animate-pulse">
+                                        ⚡ LUYỆN PHẢN XẠ - ĐIỂM SỐ TỐI ĐA ⚡
+                                    </span>
+                                    
+                                    <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                                        Luyện thi tiếng Anh vào 10 ✨
+                                    </h2>
+                                    <p class="text-base md:text-lg text-slate-200 max-w-xl mx-auto font-medium">
+                                        Ôn tập theo chủ đề – luyện phản xạ nhạy bén – gia tăng bứt phá điểm số cùng ngân hàng câu hỏi chọn lọc!
+                                    </p>
+                                    
+                                    <div class="pt-4">
+                                        <button 
+                                            onClick={() => handleStartQuiz('ALL')}
+                                            class="btn-bounce bg-gradient-to-r from-[#E91E63] to-pink-500 hover:from-pink-600 hover:to-pink-700 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5"
+                                        >
+                                            🚀 Bắt đầu luyện đề ngay
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Danh sách Chủ đề */}
+                                <div class="space-y-4">
+                                    <h3 class="text-xl font-bold text-deepBlue flex items-center gap-2">
+                                        <span>📂 Phân loại theo chuyên đề ôn tập:</span>
+                                    </h3>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {Object.keys(TOPICS_INFO).map((key) => {
+                                            const topic = TOPICS_INFO[key];
+                                            const count = getQuestionCount(key);
+                                            
+                                            // Ẩn chủ đề ALL vì đã có nút CTA lớn ở trên
+                                            if (key === 'ALL') return null;
+
+                                            return (
+                                                <div 
+                                                    key={key}
+                                                    onClick={() => handleStartQuiz(key)}
+                                                    class="group bg-white p-5 rounded-2xl border-2 border-slate-100 hover:border-indigo-400 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer flex justify-between items-center relative overflow-hidden"
+                                                >
+                                                    <div class="flex items-center gap-4 z-10">
+                                                        <div class={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl text-white bg-gradient-to-br ${topic.gradient} shadow-md group-hover:scale-110 transition-transform duration-300`}>
+                                                            {topic.emoji}
+                                                        </div>
+                                                        <div>
+                                                            <h4 class="font-bold text-deepBlue text-base group-hover:text-indigo-600 transition-colors duration-200">
+                                                                {topic.name}
+                                                            </h4>
+                                                            <p class="text-xs text-slate-500 line-clamp-1">{topic.desc}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-right z-10">
+                                                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                                                            {count} câu
+                                                        </span>
+                                                    </div>
+                                                    {/* Background light hover effect */}
+                                                    <div class="absolute inset-0 bg-indigo-50/0 group-hover:bg-indigo-50/20 transition-all duration-300 pointer-events-none"></div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Dynamic Advice Mascot Card */}
+                                <div class="bg-white p-6 rounded-2xl border border-slate-100 flex gap-4 items-center shadow-sm">
+                                    <div class="text-4xl animate-float">🦉</div>
+                                    <div>
+                                        <h4 class="font-bold text-deepBlue">Lời khuyên từ Cú Sư Phụ:</h4>
+                                        <p class="text-sm text-slate-600 leading-relaxed">
+                                            "Các câu hỏi trắc nghiệm tiếng Anh lớp 9 thường bám sát cấu trúc ngữ pháp như Mệnh đề quan hệ, câu gián tiếp, cụm động từ và sự hòa hợp của các thì. Hãy rèn luyện phản xạ đọc nhanh, khoanh đúng mỗi ngày nhé!"
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 2. MÀN HÌNH LUYỆN TẬP (QUIZ SCREEN) */}
+                        {screen === 'QUIZ' && questions.length > 0 && (
+                            <div class={`fade-in space-y-6 ${hasErrorAnim ? 'animate-shake' : ''}`}>
+                                
+                                {/* Header thông tin tiến trình */}
+                                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="font-bold text-slate-600">
+                                            Chuyên đề: <span class="text-[#E91E63]">{TOPICS_INFO[selectedTopic]?.name || selectedTopic}</span>
+                                        </span>
+                                        <span class="font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                                            Câu {currentIndex + 1} / {questions.length}
+                                        </span>
+                                    </div>
+
+                                    {/* Thanh tiến trình */}
+                                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                        <div 
+                                            class="bg-gradient-to-r from-pink-500 to-indigo-500 h-full transition-all duration-300 rounded-full"
+                                            style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+                                        ></div>
+                                    </div>
+
+                                    {/* Các widget nhỏ: Điểm số & Chuỗi liên tiếp */}
+                                    <div class="flex justify-between items-center text-xs pt-1">
+                                        <div class="flex items-center gap-1.5 font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                                            <span>⭐ Điểm hiện tại:</span>
+                                            <span>{score}</span>
+                                        </div>
+                                        {streak > 0 && (
+                                            <div class="flex items-center gap-1 font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full animate-bounce">
+                                                <span>🔥 Chuỗi đúng: {streak}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Câu hỏi chính */}
+                                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-md border-2 border-slate-100 relative overflow-hidden">
+                                    <div class="absolute top-4 right-4">
+                                        <span class={`text-xs font-bold px-3 py-1 rounded-full ${
+                                            questions[currentIndex].level === 'Nhận biết' 
+                                                ? 'bg-emerald-100 text-emerald-700' 
+                                                : 'bg-blue-100 text-blue-700'
+                                        }`}>
+                                            📚 {questions[currentIndex].level}
+                                        </span>
+                                    </div>
+
+                                    <div class="text-xs font-extrabold text-[#123458] uppercase tracking-wider mb-2">
+                                        CHỦ ĐỀ: {questions[currentIndex].topic}
+                                    </div>
+
+                                    {/* Wording câu hỏi */}
+                                    <h3 class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed pr-16">
+                                        {questions[currentIndex].question}
+                                    </h3>
+                                </div>
+
+                                {/* Danh sách 4 đáp án dạng nút bấm lớn */}
+                                <div class="grid grid-cols-1 gap-3">
+                                    {questions[currentIndex].options.map((option, idx) => {
+                                        const alphabet = ['A', 'B', 'C', 'D'];
+                                        const isCorrectAns = option === questions[currentIndex].answer;
+                                        const isSelectedAns = option === selectedOption;
+
+                                        let btnClass = "bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-50";
+                                        let iconIndicator = null;
+
+                                        if (isAnswered) {
+                                            if (isCorrectAns) {
+                                                // Đáp án đúng hiển thị màu xanh lá cây
+                                                btnClass = "bg-emerald-50 text-emerald-800 border-emerald-500 font-bold shadow-sm";
+                                                iconIndicator = <span class="text-emerald-600 font-bold text-lg">✅</span>;
+                                            } else if (isSelectedAns) {
+                                                // Bạn chọn sai hiển thị màu đỏ nhạt
+                                                btnClass = "bg-rose-50 text-rose-800 border-rose-500 font-bold shadow-sm";
+                                                iconIndicator = <span class="text-rose-600 font-bold text-lg">❌</span>;
+                                            } else {
+                                                // Các câu không chọn khác mờ đi khi đã khóa đáp án
+                                                btnClass = "bg-white text-slate-400 border-slate-100 opacity-60 cursor-not-allowed";
+                                            }
+                                        }
+
+                                        return (
+                                            <button
+                                                key={idx}
+                                                disabled={isAnswered}
+                                                onClick={() => handleSelectOption(option)}
+                                                class={`btn-bounce w-full p-4 rounded-2xl border-2 text-left flex items-center justify-between transition-all duration-200 min-h-[64px] ${btnClass}`}
+                                            >
+                                                <div class="flex items-center gap-4">
+                                                    <span class={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                                                        isAnswered 
+                                                            ? (isCorrectAns ? 'bg-emerald-500 text-white' : (isSelectedAns ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-400'))
+                                                            : 'bg-indigo-50 text-[#123458]'
+                                                    }`}>
+                                                        {alphabet[idx]}
+                                                    </span>
+                                                    <span class="text-base md:text-md font-medium leading-tight">
+                                                        {option}
+                                                    </span>
+                                                </div>
+                                                {iconIndicator}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Hiển thị giải thích & Phản hồi sau khi trả lời */}
+                                {isAnswered && (
+                                    <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 fade-in space-y-3">
+                                        <div class="flex gap-3 items-start">
+                                            <div class="text-2xl mt-0.5">
+                                                {selectedOption === questions[currentIndex].answer ? "🎉" : "💡"}
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-[#123458]">
+                                                    {selectedOption === questions[currentIndex].answer 
+                                                        ? "Chính xác rồi! Tuyệt vời quá!" 
+                                                        : `Tiếc quá! Đáp án đúng là: ${questions[currentIndex].answer}`
+                                                    }
+                                                </h4>
+                                                <p class="text-sm text-slate-600 leading-relaxed mt-1">
+                                                    <strong>Giải thích:</strong> {questions[currentIndex].explanation}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Nút điều hướng tiếp theo */}
+                                <div class="flex justify-end pt-2">
+                                    <button
+                                        disabled={!isAnswered}
+                                        onClick={handleNextQuestion}
+                                        class={`btn-bounce font-bold px-8 py-4 rounded-xl shadow-md flex items-center gap-2 transition-all duration-300 ${
+                                            isAnswered 
+                                                ? 'bg-gradient-to-r from-[#E91E63] to-pink-500 text-white hover:opacity-95' 
+                                                : 'bg-slate-300 text-slate-500 cursor-not-allowed opacity-60'
+                                        }`}
+                                    >
+                                        <span>
+                                            {currentIndex + 1 === questions.length ? "Xem kết quả cuộc thi 🏆" : "Câu tiếp theo ➡️"}
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 3. MÀN HÌNH BÁO CÁO KẾT QUẢ (RESULT SCREEN) */}
+                        {screen === 'RESULT' && (
+                            <div class="fade-in space-y-8">
+                                
+                                {/* Tổng quan điểm số */}
+                                <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-100 text-center space-y-6 relative overflow-hidden">
+                                    
+                                    <div class="text-6xl">{getFeedbackText().emoji}</div>
+                                    
+                                    <div class="space-y-2">
+                                        <h3 class="text-2xl md:text-3xl font-extrabold text-deepBlue">KẾT QUẢ ÔN TẬP</h3>
+                                        <p class="text-sm font-semibold text-[#E91E63] uppercase tracking-wider">
+                                            CHUYÊN ĐỀ: {TOPICS_INFO[selectedTopic]?.name || selectedTopic}
+                                        </p>
+                                    </div>
+
+                                    {/* Vòng tròn hiển thị điểm số sinh động */}
+                                    <div class="flex justify-center items-center">
+                                        <div class="relative w-40 h-40 flex items-center justify-center">
+                                            {/* Sơ đồ hình tròn SVG biểu diễn tỉ lệ */}
+                                            <svg class="w-full h-full transform -rotate-90">
+                                                <circle 
+                                                    cx="80" 
+                                                    cy="80" 
+                                                    r="70" 
+                                                    stroke="#E2E8F0" 
+                                                    stroke-width="12" 
+                                                    fill="transparent" 
+                                                />
+                                                <circle 
+                                                    cx="80" 
+                                                    cy="80" 
+                                                    r="70" 
+                                                    stroke="#E91E63" 
+                                                    stroke-width="12" 
+                                                    fill="transparent" 
+                                                    stroke-dasharray={440}
+                                                    stroke-dashoffset={440 - (440 * (score / questions.length))}
+                                                    class="transition-all duration-1000 ease-out"
+                                                />
+                                            </svg>
+                                            <div class="absolute text-center">
+                                                <span class="text-4xl font-black text-deepBlue">{score}</span>
+                                                <span class="text-slate-400 font-bold"> / {questions.length}</span>
+                                                <div class="text-[11px] font-bold text-slate-500 mt-1">ĐÚNG ĐẠT {( (score/questions.length)*100 ).toFixed(0)}%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Nhận xét động viên đầy năng lượng học tập */}
+                                    <p class="text-base font-bold text-slate-700 max-w-md mx-auto leading-relaxed">
+                                        {getFeedbackText().text}
+                                    </p>
+
+                                    {/* Kỷ lục đạt được trong ván đấu */}
+                                    <div class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-2 rounded-full text-amber-800 font-bold text-sm">
+                                        🏆 Kỷ lục chuỗi đúng liên tiếp: {bestStreak}
+                                    </div>
+
+                                    {/* Các nút hành động chính */}
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 max-w-md mx-auto">
+                                        <button 
+                                            onClick={() => handleStartQuiz(selectedTopic)}
+                                            class="btn-bounce bg-deepBlue text-white font-bold p-4 rounded-2xl hover:bg-slate-800 transition-colors duration-200 shadow-sm"
+                                        >
+                                            🔄 Luyện tập lại chủ đề
+                                        </button>
+                                        <button 
+                                            onClick={() => setScreen('HOME')}
+                                            class="btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold p-4 rounded-2xl transition-colors duration-200"
+                                        >
+                                            🏠 Quay về Trang chủ
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* PHẦN XEM LẠI ĐÁP ÁN CHI TIẾT (REVIEW SECTION) */}
+                                <div class="space-y-4">
+                                    <h4 class="text-lg font-bold text-deepBlue flex items-center gap-2 px-1">
+                                        📝 Bảng tra cứu đáp án chi tiết vừa làm:
+                                    </h4>
+
+                                    <div class="space-y-4">
+                                        {history.map((item, idx) => (
+                                            <div 
+                                                key={idx} 
+                                                class={`p-5 rounded-2xl border bg-white shadow-sm space-y-3 relative overflow-hidden ${
+                                                    item.isCorrect ? 'border-l-8 border-l-emerald-500' : 'border-l-8 border-l-rose-500'
+                                                }`}
+                                            >
+                                                <div class="absolute top-4 right-4">
+                                                    {item.isCorrect ? (
+                                                        <span class="text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full text-xs font-bold">Chính xác</span>
+                                                    ) : (
+                                                        <span class="text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full text-xs font-bold">Sai rồi</span>
+                                                    )}
+                                                </div>
+
+                                                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">
+                                                    Câu {idx + 1} • {item.question.topic}
+                                                </span>
+
+                                                {/* Câu hỏi */}
+                                                <h5 class="font-bold text-slate-800 text-base pr-20">
+                                                    {item.question.question}
+                                                </h5>
+
+                                                {/* Trạng thái trả lời của người dùng */}
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-1">
+                                                    <div class="p-2.5 rounded-xl bg-slate-50 flex items-center justify-between border border-slate-100">
+                                                        <span class="text-slate-500 font-semibold">Đáp án bạn chọn:</span>
+                                                        <span class={`font-bold ${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                                            {item.userAnswer || "Bỏ qua"}
+                                                        </span>
+                                                    </div>
+                                                    <div class="p-2.5 rounded-xl bg-emerald-50/50 flex items-center justify-between border border-emerald-100">
+                                                        <span class="text-slate-500 font-semibold">Đáp án chuẩn:</span>
+                                                        <span class="text-emerald-700 font-bold">
+                                                            {item.question.answer}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Giải thích câu hỏi */}
+                                                <div class="text-xs text-slate-600 bg-amber-50/60 p-3 rounded-xl border border-amber-100">
+                                                    <strong>Mẹo nhớ & Giải nghĩa:</strong> {item.question.explanation}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                            </div>
+                        )}
+
+                    </main>
+
+                    {/* Footer Bản Quyền Mượt Mà */}
+                    <footer class="mt-12 text-center py-4 border-t border-slate-200">
+                        <p class="text-xs text-slate-400 font-semibold">
+                            © 2026 Toàn bộ ngân hàng câu hỏi thuộc bản quyền ôn luyện tiếng Anh chuyển cấp lớp 9 lên lớp 10. Chúc các sĩ tử thi tốt đạt 10 điểm tuyệt đối! 🍀
+                        </p>
+                    </footer>
+                </div>
+            );
+        }
+
+        // Khởi tạo React App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
